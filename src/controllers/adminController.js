@@ -188,45 +188,61 @@ const getTransactions = async (req, res) => {
 }
 
 // Agent
-const getAgentRequests = async (req, res) => {
+const getAgentsPage = async (req, res) => {
   try {
-    const requests = await agentModel.getPendingAgentApplications();
-    return res.render('pages/admin-dashboard/agent-requests', {
-      activeMenu: 'agent-requests',
-      requests
+    const search = req.query.search || '';
+    const agents = await agentModel.getActiveAgents(search);
+    return res.render('pages/admin-dashboard/agents', {
+      activeMenu: 'agents',
+      agents,
+      search,
+      success: req.query.success || null,
+      error: req.query.error || null
     });
   } catch (err) {
-    console.error('[ADMIN] Get agent requests error:', err.message);
+    console.error('[ADMIN] Get agents error:', err.message);
     return res.status(500).render('pages/404', { message: 'Server error.' });
   }
 };
 
-const approveAgentRequest = async (req, res) => {
+const promoteAgent = async (req, res) => {
   try {
     const adminId = req.session?.user?.id;
-    const result = await agentModel.approveAgentApplication(req.params.id, adminId);
-    if (!result) {
-      return res.redirect('/admin/agent-requests?error=Request+not+found+or+already+processed');
+    const { email, companyName, companyAddress, businessDocUrl } = req.body;
+
+    if (!email?.trim() || !companyName?.trim() || !companyAddress?.trim()) {
+      return res.redirect('/admin/agents?error=Email,+company+name,+and+address+are+required');
     }
-    return res.redirect('/admin/agent-requests?success=Agent+approved');
+
+    const result = await agentModel.promoteUserToAgentByEmail({
+      email: email.trim(),
+      companyName: companyName.trim(),
+      companyAddress: companyAddress.trim(),
+      businessDocUrl: businessDocUrl?.trim() || null,
+      adminId
+    });
+
+    if (result.error) {
+      return res.redirect(`/admin/agents?error=${encodeURIComponent(result.error)}`);
+    }
+
+    return res.redirect('/admin/agents?success=User+promoted+to+Agent+successfully');
   } catch (err) {
-    console.error('[ADMIN] Approve agent error:', err.message);
-    return res.redirect('/admin/agent-requests?error=Failed+to+approve+agent');
+    console.error('[ADMIN] Promote agent error:', err.message);
+    return res.redirect('/admin/agents?error=Failed+to+promote+user');
   }
 };
 
-const rejectAgentRequest = async (req, res) => {
+const revokeAgent = async (req, res) => {
   try {
-    const adminId = req.session?.user?.id;
-    const reason = req.body.reason?.trim() || null;
-    const result = await agentModel.rejectAgentApplication(req.params.id, adminId, reason);
+    const result = await agentModel.revokeAgentRole(req.params.userId);
     if (!result) {
-      return res.redirect('/admin/agent-requests?error=Request+not+found+or+already+processed');
+      return res.redirect('/admin/agents?error=Agent+not+found');
     }
-    return res.redirect('/admin/agent-requests?success=Agent+rejected');
+    return res.redirect('/admin/agents?success=Agent+status+revoked');
   } catch (err) {
-    console.error('[ADMIN] Reject agent error:', err.message);
-    return res.redirect('/admin/agent-requests?error=Failed+to+reject+agent');
+    console.error('[ADMIN] Revoke agent error:', err.message);
+    return res.redirect('/admin/agents?error=Failed+to+revoke+agent');
   }
 };
 
@@ -238,8 +254,8 @@ module.exports = {
     approveRescheduleRequest,
     rejectRescheduleRequest,
     getTransactions,
-    getAgentRequests,
-    approveAgentRequest,
-    rejectAgentRequest
+    getAgentsPage,
+    promoteAgent,
+    revokeAgent
     
 };

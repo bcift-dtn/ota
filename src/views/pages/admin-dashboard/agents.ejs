@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent Management - Admin - MEGATERRA</title>
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/pages/admin-dashboard.css" />
+  </head>
+
+  <body>
+    <%- include('../../partials/navbar') %>
+
+    <div id="promoteModal" class="admin-modal-overlay hidden">
+      <div class="admin-modal">
+        <h2 class="admin-modal-title">Promote User to Agent</h2>
+        <p class="admin-modal-subtitle">
+          Enter the registered user's email and travel agency details.
+        </p>
+        <form method="POST" action="/admin/agents/promote">
+          <div class="admin-modal-field">
+            <label for="agentEmail">User Email</label>
+            <input
+              type="email"
+              id="agentEmail"
+              name="email"
+              placeholder="e.g. agent@travel.com"
+              required
+            />
+          </div>
+          <div class="admin-modal-field">
+            <label for="agentCompany">Company / Agency Name</label>
+            <input
+              type="text"
+              id="agentCompany"
+              name="companyName"
+              placeholder="e.g. PT Nusantara Travel"
+              required
+            />
+          </div>
+          <div class="admin-modal-field">
+            <label for="agentAddress">Company Address</label>
+            <textarea
+              id="agentAddress"
+              name="companyAddress"
+              rows="3"
+              placeholder="Enter full business address"
+              required
+            ></textarea>
+          </div>
+          <div class="admin-modal-field">
+            <label for="agentDocUrl">Business Document URL (Optional)</label>
+            <input
+              type="url"
+              id="agentDocUrl"
+              name="businessDocUrl"
+              placeholder="https://drive.google.com/..."
+            />
+          </div>
+          <div class="admin-modal-actions">
+            <button type="button" id="closePromoteModal" class="btn-admin-cancel">Cancel</button>
+            <button type="submit" class="btn-admin-primary">Confirm &amp; Make Agent</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <main class="admin-main">
+      <%- include('../../partials/adminSidebar', { activeMenu }) %>
+
+      <section class="admin-content">
+        <div class="admin-header-row">
+          <div class="admin-page-header">
+            <h1 class="admin-page-title">Agent Management</h1>
+            <span class="admin-badge-count admin-badge-active"><%= agents.length %> Active</span>
+          </div>
+          <button type="button" id="openPromoteModal" class="btn-admin-primary">
+            + Promote User to Agent
+          </button>
+        </div>
+
+        <% if (success) { %>
+          <p class="admin-alert admin-alert-success"><%= success %></p>
+        <% } %>
+        <% if (error) { %>
+          <p class="admin-alert admin-alert-error"><%= error %></p>
+        <% } %>
+
+        <form method="GET" action="/admin/agents" class="admin-search-bar">
+          <input
+            type="text"
+            name="search"
+            value="<%= search %>"
+            placeholder="Search by name, email, or company..."
+            class="admin-search-input"
+          />
+          <button type="submit" class="btn-admin-cancel">Search</button>
+        </form>
+
+        <% if (agents.length === 0) { %>
+          <div class="admin-empty-state">
+            <i data-lucide="briefcase"></i>
+            <p>No active agents found.</p>
+          </div>
+        <% } else { %>
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Agent</th>
+                  <th>Company</th>
+                  <th>Address</th>
+                  <th>Wallet Balance</th>
+                  <th>Joined</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% agents.forEach(agent => { %>
+                  <tr>
+                    <td>
+                      <span class="admin-customer-name"><%= agent.full_name %></span>
+                      <span class="admin-customer-email"><%= agent.email %></span>
+                    </td>
+                    <td><%= agent.company_name || '—' %></td>
+                    <td class="admin-reason-cell"><%= agent.company_address || '—' %></td>
+                    <td class="admin-wallet-cell">
+                      IDR <%= Number(agent.wallet_balance || 0).toLocaleString('id-ID') %>
+                    </td>
+                    <td>
+                      <%= agent.joined_at ? new Date(agent.joined_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—' %>
+                    </td>
+                    <td class="admin-action-cell">
+                      <form
+                        action="/admin/agents/<%= agent.user_id %>/revoke"
+                        method="POST"
+                        class="admin-action-form"
+                      >
+                        <button type="submit" class="btn-admin-reject">Revoke</button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </main>
+
+    <%- include('../../partials/footer') %>
+    <%- include('../../partials/loginModal') %>
+    <script src="/js/admin-agents.js"></script>
+  </body>
+</html>

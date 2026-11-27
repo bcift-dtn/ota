@@ -35,9 +35,4 @@ router.post('/update-profile', userController.updateProfile);
 
 router.post('/change-password', userController.changePassword);
 
-// Agent
-router.get('/become-agent', userController.getBecomeAgentPage);
-router.post('/become-agent', userController.submitAgentApplication);
-
-
 module.exports = router;
