@@ -47,26 +47,37 @@ app.use(passport.initialize());
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'src/views'));
 
+// PG Session
+const pgSession = require('connect-pg-simple')(exSession);
+const pool = require('./src/config/db');
+
+// Static Page
+app.use(express.static(path.join(__dirname, 'public')));
+
 // JSON and URL-encoded middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
 app.use(exSession({
+  store: new pgSession({
+    pool,
+    schemaName: 'ota',
+    tableName: 'user_sessions',
+    pruneSessionInterval: 60 * 15
+  }),
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: {
     secure: process.env.NODE_ENV === 'production',
     httpOnly: true,
+    sameSite: 'lax',
   }
 }));
 
-// Consistent Data
+// Consistent Data + Live Role Sync
 const setLocals = require('./src/middlewares/setLocals');
 app.use(setLocals);
-
-// Static Page
-app.use(express.static(path.join(__dirname, 'public')));
 
 app.get("/", (req, res) => {
   res.render('pages/home');

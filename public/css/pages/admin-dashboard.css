@@ -932,3 +932,64 @@
   color: var(--clr-primary);
   white-space: nowrap;
 }
+
+/* User Search Autocomplete in Promote Modal */
+.user-search-field {
+  position: relative;
+}
+
+.user-search-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  background-color: #FFFFFF;
+  border: 1.5px solid #D1D5DB;
+  border-radius: 8px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+  max-height: 210px;
+  overflow-y: auto;
+  z-index: 1050;
+}
+
+.user-search-dropdown.hidden {
+  display: none;
+}
+
+.user-search-item {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 0.85rem;
+  cursor: pointer;
+  border-bottom: 1px solid #F3F4F6;
+  transition: background-color 0.15s;
+}
+
+.user-search-item:last-child {
+  border-bottom: none;
+}
+
+.user-search-item:hover {
+  background-color: #F0FDFA;
+}
+
+.user-search-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #1F2937;
+}
+
+.user-search-email {
+  font-size: 0.8rem;
+  color: #6B7280;
+}
+
+.user-search-empty {
+  padding: 0.75rem 0.85rem;
+  font-size: 0.85rem;
+  color: #6B7280;
+  text-align: center;
+}

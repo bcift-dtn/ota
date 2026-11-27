@@ -20,6 +20,16 @@
           Enter the registered user's email and travel agency details.
         </p>
         <form method="POST" action="/admin/agents/promote">
+          <div class="admin-modal-field user-search-field">
+            <label for="userSearchInput">Search Registered User (Name or Email)</label>
+            <input
+              type="text"
+              id="userSearchInput"
+              placeholder="Type name or email to search..."
+              autocomplete="off"
+            />
+            <ul id="userSearchResults" class="user-search-dropdown hidden"></ul>
+          </div>
           <div class="admin-modal-field">
             <label for="agentEmail">User Email</label>
             <input

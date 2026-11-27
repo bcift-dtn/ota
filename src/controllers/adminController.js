@@ -246,6 +246,18 @@ const revokeAgent = async (req, res) => {
   }
 };
 
+const searchUsersForAgent = async (req, res) => {
+  try {
+    const q = (req.query.q || '').trim();
+    if (q.length < 2) return res.json([]);
+    const users = await agentModel.searchNonAgentUsers(q);
+    return res.json(users);
+  } catch (err) {
+    console.error('[ADMIN] Search users error:', err.message);
+    return res.status(500).json({ error: 'Search failed' });
+  }
+};
+
 module.exports = {
     getCancelRequests,
     approveCancelRequest,
@@ -256,6 +268,6 @@ module.exports = {
     getTransactions,
     getAgentsPage,
     promoteAgent,
-    revokeAgent
-    
+    revokeAgent,
+    searchUsersForAgent
 };

@@ -110,9 +110,23 @@ const revokeAgentRole = async (userId) => {
   return rows[0] || null;
 };
 
+const searchNonAgentUsers = async (query) => {
+  const { rows } = await pool.query(
+    `SELECT id, full_name, email, phone
+     FROM ota.users
+     WHERE is_agent = false
+       AND (full_name ILIKE $1 OR email ILIKE $1)
+     ORDER BY full_name ASC
+     LIMIT 8`,
+    [`%${query.trim()}%`]
+  );
+  return rows;
+};
+
 module.exports = {
   getAgentProfileByUserId,
   getActiveAgents,
   promoteUserToAgentByEmail,
   revokeAgentRole,
+  searchNonAgentUsers
 };

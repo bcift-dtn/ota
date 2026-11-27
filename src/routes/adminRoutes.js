@@ -25,4 +25,6 @@ router.get('/agents', adminController.getAgentsPage);
 router.post('/agents/promote', adminController.promoteAgent);
 router.post('/agents/:userId/revoke', adminController.revokeAgent);
 
+router.get('/agents/search-users', adminController.searchUsersForAgent);
+
 module.exports = router;

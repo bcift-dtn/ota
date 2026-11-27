@@ -73,7 +73,13 @@ const loginUser = async (req, res) => {
         req.session.cookie.expires = false;
       }
 
-      return res.status(200).json({ success: 'Login success'})
+      return req.session.save((err) => {
+        if (err) {
+          console.error('[AUTH] Session save error:', err);
+          return res.status(500).json({ error: 'Failed to save session.' });
+        }
+        return res.status(200).json({ success: 'Login success' });
+      });
     }
   } catch (err) {
     return res.status(500).json({ error: 'Server error, please try again later.' });
