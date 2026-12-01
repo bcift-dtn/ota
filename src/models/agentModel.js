@@ -123,10 +123,145 @@ const searchNonAgentUsers = async (query) => {
   return rows;
 };
 
+const getOrCreateAgentWallet = async (userId) => {
+  await pool.query(
+    `INSERT INTO ota.agent_wallets (user_id, balance)
+     VALUES ($1, 0)
+     ON CONFLICT (user_id) DO NOTHING`,
+    [userId]
+  );
+  const { rows } = await pool.query(
+    `SELECT * FROM ota.agent_wallets WHERE user_id = $1`,
+    [userId]
+  );
+  return rows[0];
+};
+
+const getWalletTransactions = async (walletId) => {
+  const { rows } = await pool.query(
+    `SELECT * FROM ota.agent_wallet_transactions
+     WHERE wallet_id = $1
+     ORDER BY created_at DESC
+     LIMIT 50`,
+    [walletId]
+  );
+  return rows;
+};
+
+const getAgentTopupRequests = async (userId) => {
+  const { rows } = await pool.query(
+    `SELECT * FROM ota.agent_wallet_topups
+     WHERE user_id = $1
+     ORDER BY created_at DESC
+     LIMIT 30`,
+    [userId]
+  );
+  return rows;
+};
+
+const createTopupRequest = async ({ userId, walletId, amount, bankName, accountHolder, transferReference, proofUrl }) => {
+  const { rows } = await pool.query(
+    `INSERT INTO ota.agent_wallet_topups
+       (user_id, wallet_id, amount, bank_name, account_holder, transfer_reference, proof_url, status)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending')
+     RETURNING *`,
+    [userId, walletId, amount, bankName, accountHolder, transferReference || null, proofUrl || null]
+  );
+  return rows[0];
+};
+
+const getTopupRequestsForAccounting = async (tab = 'pending') => {
+  const statusCondition = tab === 'history'
+    ? `t.status IN ('approved', 'rejected')`
+    : `t.status = 'pending'`;
+
+  const orderBy = tab === 'history'
+    ? `ORDER BY t.reviewed_at DESC NULLS LAST, t.created_at DESC`
+    : `ORDER BY t.created_at ASC`;
+
+  const { rows } = await pool.query(
+    `SELECT t.*, u.full_name, u.email, ap.company_name
+     FROM ota.agent_wallet_topups t
+     JOIN ota.users u ON u.id = t.user_id
+     LEFT JOIN LATERAL (
+       SELECT company_name FROM ota.agent_profiles
+       WHERE user_id = t.user_id AND status = 'approved'
+       ORDER BY created_at DESC LIMIT 1
+     ) ap ON true
+     WHERE ${statusCondition}
+     ${orderBy}
+     LIMIT 100`
+  );
+  return rows;
+};
+
+const approveTopupRequest = async (topupId, reviewerId) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // Idempotency guard: only approve if still pending
+    const { rows } = await client.query(
+      `UPDATE ota.agent_wallet_topups
+       SET status = 'approved', reviewed_by = $2, reviewed_at = NOW()
+       WHERE id = $1 AND status = 'pending'
+       RETURNING *`,
+      [topupId, reviewerId]
+    );
+
+    if (rows.length === 0) {
+      await client.query('ROLLBACK');
+      return null;
+    }
+
+    const topup = rows[0];
+
+    await client.query(
+      `UPDATE ota.agent_wallets
+       SET balance = balance + $1, updated_at = NOW()
+       WHERE id = $2`,
+      [topup.amount, topup.wallet_id]
+    );
+
+    const desc = `Bank Transfer Top-Up (${topup.bank_name} - ${topup.account_holder}${topup.transfer_reference ? ' #' + topup.transfer_reference : ''})`;
+    await client.query(
+      `INSERT INTO ota.agent_wallet_transactions (wallet_id, type, amount, description)
+       VALUES ($1, 'topup', $2, $3)`,
+      [topup.wallet_id, topup.amount, desc]
+    );
+
+    await client.query('COMMIT');
+    return topup;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+};
+
+const rejectTopupRequest = async (topupId, reviewerId, notes) => {
+  const { rows } = await pool.query(
+    `UPDATE ota.agent_wallet_topups
+     SET status = 'rejected', reviewed_by = $2, reviewed_at = NOW(), notes = $3
+     WHERE id = $1 AND status = 'pending'
+     RETURNING *`,
+    [topupId, reviewerId, notes || null]
+  );
+  return rows[0] || null;
+};
+
 module.exports = {
   getAgentProfileByUserId,
   getActiveAgents,
   promoteUserToAgentByEmail,
   revokeAgentRole,
-  searchNonAgentUsers
+  searchNonAgentUsers,
+  getOrCreateAgentWallet,
+  getWalletTransactions,
+  getAgentTopupRequests,
+  createTopupRequest,
+  getTopupRequestsForAccounting,
+  approveTopupRequest,
+  rejectTopupRequest
 };

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent Top-Up Queue - Accounting - MEGATERRA</title>
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/pages/accounting.css" />
+  </head>
+
+  <body>
+    <%- include('../../partials/navbar') %>
+
+    <!-- Reject Top-Up Modal -->
+    <div id="rejectTopupModal" class="acct-modal-overlay hidden">
+      <div class="acct-modal">
+        <h2 class="acct-modal-title">Reject Top-Up Request</h2>
+        <p class="acct-modal-subtitle">
+          Agent: <strong id="rejectTopupAgent"></strong>
+        </p>
+        <form id="rejectTopupForm" method="POST" action="">
+          <div class="acct-modal-field">
+            <label for="rejectTopupNotes">Rejection Reason</label>
+            <textarea
+              id="rejectTopupNotes"
+              name="notes"
+              rows="3"
+              placeholder="e.g. Transfer amount does not match bank statement..."
+              required
+            ></textarea>
+          </div>
+          <div class="acct-modal-actions">
+            <button type="button" id="closeRejectTopupModal" class="btn-acct-cancel">Cancel</button>
+            <button type="submit" class="btn-acct-reject">Confirm Reject</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <main class="accounting-main">
+      <div class="accounting-layout">
+        <%- include('../../partials/accountingSidebar', { activeMenu }) %>
+
+        <section class="accounting-content">
+          <header class="accounting-page-header">
+            <div>
+              <h1 class="accounting-page-title">Agent Top-Up Queue</h1>
+              <p class="accounting-page-subtitle">
+                Verify manual bank transfers and credit agent prepaid wallets.
+              </p>
+            </div>
+          </header>
+
+          <% if (success) { %>
+            <p class="acct-alert acct-alert-success"><%= success %></p>
+          <% } %>
+          <% if (error) { %>
+            <p class="acct-alert acct-alert-error"><%= error %></p>
+          <% } %>
+
+          <div class="refund-tab-bar">
+            <a href="/accounting/topups?tab=pending" class="refund-tab <%= tab !== 'history' ? 'active' : '' %>">
+              <i data-lucide="clock"></i> Pending Top-Ups
+              <% if (tab !== 'history' && topups.length > 0) { %>
+                <span class="tab-badge"><%= topups.length %></span>
+              <% } %>
+            </a>
+            <a href="/accounting/topups?tab=history" class="refund-tab <%= tab === 'history' ? 'active' : '' %>">
+              <i data-lucide="check-circle-2"></i> Top-Up History
+            </a>
+          </div>
+
+          <% if (topups.length === 0) { %>
+            <div class="accounting-empty-state">
+              <i data-lucide="inbox"></i>
+              <p><%= tab === 'history' ? 'No top-up history yet.' : 'No pending top-up requests awaiting verification.' %></p>
+            </div>
+          <% } else { %>
+            <div class="accounting-table-wrapper">
+              <table class="accounting-table">
+                <thead>
+                  <tr>
+                    <th>Agent &amp; Company</th>
+                    <th>Amount</th>
+                    <th>Sender Bank Info</th>
+                    <th>Proof</th>
+                    <th><%= tab === 'history' ? 'Reviewed At' : 'Submitted' %></th>
+                    <th><%= tab === 'history' ? 'Status' : 'Action' %></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% topups.forEach(t => { %>
+                    <tr>
+                      <td>
+                        <div><strong><%= t.full_name %></strong></div>
+                        <div class="product-title-sub"><%= t.company_name || t.email %></div>
+                      </td>
+                      <td class="acct-amount-cell">
+                        IDR <%= Number(t.amount).toLocaleString('id-ID') %>
+                      </td>
+                      <td>
+                        <div><strong><%= t.bank_name %></strong> — <%= t.account_holder %></div>
+                        <% if (t.transfer_reference) { %>
+                          <div class="product-title-sub">Ref: <%= t.transfer_reference %></div>
+                        <% } %>
+                      </td>
+                      <td>
+                        <% if (t.proof_url) { %>
+                          <a href="<%= t.proof_url %>" target="_blank" rel="noopener" class="acct-proof-link">View Receipt</a>
+                        <% } else { %>
+                          —
+                        <% } %>
+                      </td>
+                      <td>
+                        <%= new Date(tab === 'history' ? (t.reviewed_at || t.created_at) : t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                      </td>
+                      <td>
+                        <% if (tab === 'history') { %>
+                          <span class="acct-status-pill status-<%= t.status %>"><%= t.status %></span>
+                          <% if (t.notes) { %>
+                            <div class="product-title-sub"><%= t.notes %></div>
+                          <% } %>
+                        <% } else { %>
+                          <div class="acct-action-group">
+                            <form method="POST" action="/accounting/topups/<%= t.id %>/approve">
+                              <button type="submit" class="btn-acct-approve">Approve</button>
+                            </form>
+                            <button
+                              type="button"
+                              class="btn-acct-reject open-reject-topup"
+                              data-id="<%= t.id %>"
+                              data-agent="<%= t.full_name %> (<%= t.company_name || t.email %>)"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </section>
+      </div>
+    </main>
+
+    <%- include('../../partials/footer') %>
+    <%- include('../../partials/loginModal') %>
+    <script src="/js/accounting-topups.js"></script>
+  </body>
+</html>

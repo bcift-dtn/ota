@@ -16,5 +16,8 @@ router.patch('/orders/:orderId/status', accountingController.updateSettlementSta
 
 router.post('/orders/batch-status', accountingController.updateBatchSettlementStatus);
 
+router.get('/topups', accountingController.getTopupsDashboard);
+router.post('/topups/:id/approve', accountingController.approveTopup);
+router.post('/topups/:id/reject', accountingController.rejectTopup);
 
 module.exports = router;

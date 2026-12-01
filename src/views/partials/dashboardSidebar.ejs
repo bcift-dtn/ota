@@ -40,5 +40,15 @@
         <i data-lucide="bell"></i> Status
       </a>
     </li>
+    <% if (user?.isAgent) { %>
+      <li>
+        <a
+          href="/agent/wallet"
+          class="<%= activeMenu === 'agent-wallet' ? 'active' : '' %>"
+        >
+          <i data-lucide="wallet"></i> Agent Wallet
+        </a>
+      </li>
+    <% } %>
   </ul>
 </aside>

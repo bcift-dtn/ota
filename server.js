@@ -16,6 +16,7 @@ const ferryRoutes = require('./src/routes/ferryRoutes');
 const webhookController = require('./src/controllers/webhookController');
 const adminRoutes = require('./src/routes/adminRoutes');
 const accountingRoutes = require('./src/routes/accountingRoutes');
+const agentRoutes = require('./src/routes/agentRoutes');
 
 // Variable
 const app = express();
@@ -27,7 +28,7 @@ app.use(helmet({
       scriptSrc:   ["'self'", "https://cdn.jsdelivr.net", "https://unpkg.com", "https://static.cloudflareinsights.com"],
       styleSrc:    ["'self'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com"],
       fontSrc:     ["'self'", "https://fonts.gstatic.com"],
-      imgSrc:      ["'self'", "data:", "blob:", "https://cdn.jsdelivr.net"],
+      imgSrc:      ["'self'", "data:", "blob:", "https://cdn.jsdelivr.net", "https://cdn.megaterra.id"],
       frameSrc:    ["'self'", "https://www.google.com", "https://checkout.yokke.co.id", "https://tst.yokke.co.id:7778"],
       connectSrc:  ["'self'", "https://cdn.jsdelivr.net", "https://unpkg.com", "https://cloudflareinsights.com", "https://tst.yokke.co.id:7778", "https://api.yokke.co.id:7778"],
       formAction:  ["'self'", "https://*.yokke.co.id:*", "https://*.yokke.co.id"],
@@ -88,6 +89,8 @@ app.use('/products', productRoutes);
 app.use('/dashboard', userRoutes);
 app.use('/admin', adminRoutes);
 app.use('/accounting', accountingRoutes);
+app.use('/agent', agentRoutes);
+
 app.use('/ferry', ferryRoutes);
 app.get('/about', (req, res) => res.render('pages/about'));
 app.get('/contact', contactController.renderContactPage);

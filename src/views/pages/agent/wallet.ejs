@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent Wallet - Dashboard - MEGATERRA</title>
+
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/pages/dashboard.css" />
+  </head>
+  <body>
+    <%- include('../../partials/navbar') %>
+
+    <!-- Top-Up Modal -->
+    <div id="topupModal" class="wallet-modal-overlay hidden">
+      <div class="wallet-modal">
+        <h2 class="wallet-modal-title">Top Up Agent Wallet</h2>
+        <p class="wallet-modal-subtitle">
+          Transfer to <strong>Bank Mandiri 109-00-1234567-8 (PT Megah Nex Technology)</strong>, then upload your transfer receipt below.
+        </p>
+        <form method="POST" action="/agent/wallet/topup" enctype="multipart/form-data">
+          <div class="dashboard-form-group">
+            <label for="topupAmount">Top-Up Amount (IDR)</label>
+            <input
+              type="number"
+              id="topupAmount"
+              name="amount"
+              min="10000"
+              step="1000"
+              placeholder="e.g. 5000000"
+              required
+            />
+          </div>
+          <div class="form-row">
+            <div class="dashboard-form-group">
+              <label for="topupBank">Your Bank Name</label>
+              <input
+                type="text"
+                id="topupBank"
+                name="bankName"
+                placeholder="e.g. BCA / Mandiri"
+                required
+              />
+            </div>
+            <div class="dashboard-form-group">
+              <label for="topupHolder">Sender Account Name</label>
+              <input
+                type="text"
+                id="topupHolder"
+                name="accountHolder"
+                placeholder="Name on transfer"
+                required
+              />
+            </div>
+          </div>
+          <div class="dashboard-form-group">
+            <label for="topupRef">Transfer Reference (Optional)</label>
+            <input
+              type="text"
+              id="topupRef"
+              name="transferReference"
+              placeholder="e.g. TRF-8821"
+            />
+          </div>
+          <div class="dashboard-form-group">
+            <label for="topupProof">Transfer Receipt (JPG, PNG, WebP, or PDF — Max 5MB)</label>
+            <input
+              type="file"
+              id="topupProof"
+              name="proofFile"
+              accept=".jpg,.jpeg,.png,.webp,.pdf"
+              required
+            />
+          </div>
+          <div class="wallet-modal-actions">
+            <button type="button" id="closeTopupModal" class="wallet-btn-cancel">Cancel</button>
+            <button type="submit" class="wallet-btn-primary">Submit Top-Up</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <main>
+      <div class="dashboard-banner">
+        <img src="/images/hero-banners/contact-hero.webp" alt="Dashboard Banner" />
+      </div>
+
+      <section class="dashboard-container">
+        <%- include('../../partials/dashboardSidebar', { activeMenu }) %>
+
+        <section class="dashboard-content">
+          <div class="wallet-header-row">
+            <div>
+              <h1 class="wallet-title">Agent Wallet</h1>
+              <p class="wallet-company-subtitle"><%= profile?.company_name || 'Approved Travel Agent' %></p>
+            </div>
+            <button type="button" id="openTopupModal" class="wallet-btn-primary">
+              + Top Up
+            </button>
+          </div>
+
+          <% if (success) { %>
+            <p class="dashboard-status success"><%= success %></p>
+          <% } %>
+          <% if (error) { %>
+            <p class="dashboard-status error"><%= error %></p>
+          <% } %>
+
+          <!-- 2 KPI Boxes -->
+          <div class="wallet-kpi-grid">
+            <div class="wallet-kpi-card kpi-balance">
+              <span class="wallet-kpi-label">AVAILABLE BALANCE</span>
+              <p class="wallet-kpi-value">IDR <%= Number(wallet.balance || 0).toLocaleString('id-ID') %></p>
+            </div>
+            <div class="wallet-kpi-card kpi-pending">
+              <span class="wallet-kpi-label">PENDING TOP-UP</span>
+              <p class="wallet-kpi-value">IDR <%= Number(pendingTotal || 0).toLocaleString('id-ID') %></p>
+              <span class="wallet-kpi-sub">
+                <%= pendingCount %> <%= pendingCount === 1 ? 'request' : 'requests' %> awaiting verification
+              </span>
+            </div>
+          </div>
+
+          <!-- Slim Bank Transfer Strip -->
+          <div class="wallet-bank-strip">
+            <div class="wallet-bank-info">
+              <i data-lucide="landmark"></i>
+              <span>
+                <strong>Bank Transfer:</strong> Bank Mandiri &bull;
+                <strong id="companyBankAcct">109-00-1234567-8</strong> &bull;
+                PT Megah Nex Technology
+              </span>
+            </div>
+            <button type="button" id="copyBankAcctBtn" class="wallet-copy-btn">Copy</button>
+          </div>
+
+          <!-- Underline Tabs -->
+          <div class="wallet-tabs">
+            <a
+              href="/agent/wallet?tab=transactions"
+              class="wallet-tab <%= tab === 'transactions' ? 'active' : '' %>"
+            >
+              Transaction History
+            </a>
+            <a
+              href="/agent/wallet?tab=topups"
+              class="wallet-tab <%= tab === 'topups' ? 'active' : '' %>"
+            >
+              Top-Up Requests<% if (pendingCount > 0) { %> (<%= pendingCount %> Pending)<% } %>
+            </a>
+          </div>
+
+          <!-- Tab Content -->
+          <% if (tab === 'transactions') { %>
+            <% if (transactions.length === 0) { %>
+              <div class="wallet-empty-state">
+                <i data-lucide="wallet"></i>
+                <p>No wallet transactions yet.</p>
+              </div>
+            <% } else { %>
+              <div class="wallet-table-wrapper">
+                <table class="wallet-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Type</th>
+                      <th>Description</th>
+                      <th class="wallet-col-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% transactions.forEach(tx => { %>
+                      <% const isCredit = tx.type === 'topup' || tx.type === 'refund'; %>
+                      <tr>
+                        <td class="wallet-date-cell">
+                          <%= new Date(tx.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                        </td>
+                        <td>
+                          <span class="wallet-pill pill-<%= tx.type %>">
+                            <%= tx.type === 'topup' ? 'Top-Up' : tx.type === 'refund' ? 'Refund' : 'Payment' %>
+                          </span>
+                        </td>
+                        <td><%= tx.description || '—' %></td>
+                        <td class="wallet-col-right <%= isCredit ? 'wallet-amt-plus' : 'wallet-amt-minus' %>">
+                          <%= isCredit ? '+' : '-' %> IDR <%= Number(tx.amount).toLocaleString('id-ID') %>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          <% } else { %>
+            <% if (topups.length === 0) { %>
+              <div class="wallet-empty-state">
+                <i data-lucide="receipt"></i>
+                <p>No top-up requests submitted yet.</p>
+              </div>
+            <% } else { %>
+              <div class="wallet-table-wrapper">
+                <table class="wallet-table">
+                  <thead>
+                    <tr>
+                      <th>Submitted</th>
+                      <th>Sender Bank</th>
+                      <th>Proof</th>
+                      <th>Status</th>
+                      <th class="wallet-col-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% topups.forEach(t => { %>
+                      <tr>
+                        <td class="wallet-date-cell">
+                          <%= new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                        </td>
+                        <td>
+                          <div><strong><%= t.bank_name %></strong> — <%= t.account_holder %></div>
+                          <% if (t.transfer_reference) { %>
+                            <div class="wallet-subtext">Ref: <%= t.transfer_reference %></div>
+                          <% } %>
+                          <% if (t.status === 'rejected' && t.notes) { %>
+                            <div class="wallet-reject-note">Note: <%= t.notes %></div>
+                          <% } %>
+                        </td>
+                        <td>
+                          <% if (t.proof_url) { %>
+                            <a href="<%= t.proof_url %>" target="_blank" rel="noopener" class="wallet-proof-link">View Receipt</a>
+                          <% } else { %>
+                            —
+                          <% } %>
+                        </td>
+                        <td>
+                          <span class="wallet-pill pill-<%= t.status %>"><%= t.status %></span>
+                        </td>
+                        <td class="wallet-col-right wallet-amt-neutral">
+                          IDR <%= Number(t.amount).toLocaleString('id-ID') %>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          <% } %>
+        </section>
+      </section>
+    </main>
+
+    <%- include('../../partials/footer') %>
+    <%- include('../../partials/loginModal') %>
+    <script src="/js/agent-wallet.js"></script>
+  </body>
+</html>

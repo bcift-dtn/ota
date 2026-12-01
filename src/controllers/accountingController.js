@@ -1,5 +1,7 @@
 const accountingModel = require('../models/accountingModel');
 
+const agentModel = require('../models/agentModel');
+
 const getSettlementDashboard = async (req, res) => {
     try {
         const {
@@ -242,6 +244,51 @@ const completeRefund = async (req, res) => {
     }
 };
 
+const getTopupsDashboard = async (req, res) => {
+  try {
+    const tab = req.query.tab === 'history' ? 'history' : 'pending';
+    const topups = await agentModel.getTopupRequestsForAccounting(tab);
+    return res.render('pages/accounting/topups', {
+      activeMenu: 'topups',
+      tab,
+      topups,
+      success: req.query.success || null,
+      error: req.query.error || null
+    });
+  } catch (err) {
+    console.error('[ACCOUNTING] Topups dashboard error:', err.message);
+    return res.status(500).render('pages/404', { message: 'Failed to load top-up requests.' });
+  }
+};
+
+const approveTopup = async (req, res) => {
+  try {
+    const reviewerId = req.session?.user?.id;
+    const result = await agentModel.approveTopupRequest(req.params.id, reviewerId);
+    if (!result) {
+      return res.redirect('/accounting/topups?error=Top-up+request+not+found+or+already+processed');
+    }
+    return res.redirect('/accounting/topups?success=Top-up+approved+and+wallet+credited');
+  } catch (err) {
+    console.error('[ACCOUNTING] Approve topup error:', err.message);
+    return res.redirect('/accounting/topups?error=Failed+to+approve+top-up');
+  }
+};
+
+const rejectTopup = async (req, res) => {
+  try {
+    const reviewerId = req.session?.user?.id;
+    const notes = req.body.notes?.trim() || null;
+    const result = await agentModel.rejectTopupRequest(req.params.id, reviewerId, notes);
+    if (!result) {
+      return res.redirect('/accounting/topups?error=Top-up+request+not+found+or+already+processed');
+    }
+    return res.redirect('/accounting/topups?success=Top-up+request+rejected');
+  } catch (err) {
+    console.error('[ACCOUNTING] Reject topup error:', err.message);
+    return res.redirect('/accounting/topups?error=Failed+to+reject+top-up');
+  }
+};
 
 module.exports = {
     getSettlementDashboard,
@@ -249,6 +296,10 @@ module.exports = {
     updateSettlementStatus,
     updateBatchSettlementStatus,
     getRefundsDashboard,
-    completeRefund
+    completeRefund,
+    getTopupsDashboard,
+    approveTopup,
+    rejectTopup,
+    
 };
 

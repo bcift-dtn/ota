@@ -1299,3 +1299,160 @@
   }
 }
 
+/* Agent Top-Up Queue Additions */
+.acct-alert {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  font-size: var(--fs-2);
+}
+
+.acct-alert-success {
+  background-color: #ECFDF5;
+  color: #065F46;
+  border: 1px solid #A7F3D0;
+}
+
+.acct-alert-error {
+  background-color: #FEF2F2;
+  color: #991B1B;
+  border: 1px solid #FECACA;
+}
+
+.acct-amount-cell {
+  font-weight: 700;
+  color: var(--clr-primary);
+  white-space: nowrap;
+}
+
+.acct-proof-link {
+  color: var(--clr-primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.acct-action-group {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn-acct-approve,
+.btn-acct-reject,
+.btn-acct-cancel {
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: var(--fs-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-acct-approve {
+  border: none;
+  background-color: #059669;
+  color: #FFFFFF;
+}
+
+.btn-acct-reject {
+  border: none;
+  background-color: #DC2626;
+  color: #FFFFFF;
+}
+
+.btn-acct-cancel {
+  border: 1px solid #D1D5DB;
+  background-color: #FFFFFF;
+  color: #374151;
+}
+
+.acct-status-pill {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.acct-status-pill.status-approved {
+  background-color: #ECFDF5;
+  color: #059669;
+}
+
+.acct-status-pill.status-rejected {
+  background-color: #FEF2F2;
+  color: #DC2626;
+}
+
+.acct-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.acct-modal-overlay.hidden {
+  display: none;
+}
+
+.acct-modal {
+  background-color: #FFFFFF;
+  border-radius: 12px;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+}
+
+.acct-modal-title {
+  margin: 0 0 0.4rem;
+}
+
+.acct-modal-subtitle {
+  margin: 0 0 1.25rem;
+  color: var(--clr-label-font);
+  font-size: 0.9rem;
+}
+
+.acct-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.acct-modal-field label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #6B7280;
+}
+
+.acct-modal-field textarea {
+  width: 100%;
+  min-height: 5.5rem;
+  max-height: 12rem;
+  padding: 0.75rem;
+  border: 1.5px solid #D1D5DB;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+  outline: none;
+}
+
+.acct-modal-field textarea:focus {
+  border-color: var(--clr-primary);
+}
+
+.acct-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}

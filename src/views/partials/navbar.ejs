@@ -24,6 +24,9 @@
             <% if (user?.isAccounting || user?.isAdmin) { %>
               <li><a href="/accounting"><i data-lucide="landmark"></i> Accounting & Settlement</a></li>
             <% } %>
+            <% if (user?.isAgent) { %>
+              <li><a href="/agent/wallet"><i data-lucide="wallet"></i> Agent Wallet</a></li>
+            <% } %>
             <li><a href="/dashboard/orders"><i data-lucide="receipt-text"></i> My Orders</a></li>
             <li><a href="/dashboard/status"><i data-lucide="bell"></i> Status</a></li>
             <li class="logout">
@@ -82,6 +85,9 @@
         <% } %>
         <% if (user?.isAccounting || user?.isAdmin) { %>
           <li><a href="/accounting"><i data-lucide="landmark"></i> Accounting & Settlement <i data-lucide="chevron-right" class="drawer-chevron"></i></a></li>
+        <% } %>
+        <% if (user?.isAgent) { %>
+          <li><a href="/agent/wallet"><i data-lucide="wallet"></i> Agent Wallet <i data-lucide="chevron-right" class="drawer-chevron"></i></a></li>
         <% } %>
         <li><a href="/dashboard/orders"><i data-lucide="receipt-text"></i> My Orders <i data-lucide="chevron-right" class="drawer-chevron"></i></a></li>
         <li><a href="/dashboard/status"><i data-lucide="bell"></i> Status <i data-lucide="chevron-right" class="drawer-chevron"></i></a></li>
