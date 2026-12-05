@@ -39,6 +39,34 @@
       </div>
     </div>
 
+    <!-- Approve Top-Up Confirmation Modal -->
+    <div id="approveTopupModal" class="acct-modal-overlay hidden">
+      <div class="acct-modal">
+        <h2 class="acct-modal-title">Approval Top-Up Request</h2>
+        <p class="acct-modal-subtitle">
+          Agent: <strong id="approveTopupAgent"></strong>
+        </p>
+        <form id="approveTopupForm" method="POST" action="">
+          <div class="acct-modal-field">
+            <label for="approveTopupAmountInput">Transfer Amount (IDR)</label>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="approveTopupAmountInput"
+              name="amount"
+              placeholder="e.g. 5.000.000"
+              autocomplete="off"
+              required
+            />
+          </div>
+          <div class="acct-modal-actions">
+            <button type="button" id="closeApproveTopupModal" class="btn-acct-cancel">Cancel</button>
+            <button type="submit" class="btn-acct-approve">Confirm &amp; Credit Wallet</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <main class="accounting-main">
       <div class="accounting-layout">
         <%- include('../../partials/accountingSidebar', { activeMenu }) %>
@@ -84,7 +112,6 @@
                   <tr>
                     <th>Agent &amp; Company</th>
                     <th>Amount</th>
-                    <th>Sender Bank Info</th>
                     <th>Proof</th>
                     <th><%= tab === 'history' ? 'Reviewed At' : 'Submitted' %></th>
                     <th><%= tab === 'history' ? 'Status' : 'Action' %></th>
@@ -98,13 +125,7 @@
                         <div class="product-title-sub"><%= t.company_name || t.email %></div>
                       </td>
                       <td class="acct-amount-cell">
-                        IDR <%= Number(t.amount).toLocaleString('id-ID') %>
-                      </td>
-                      <td>
-                        <div><strong><%= t.bank_name %></strong> — <%= t.account_holder %></div>
-                        <% if (t.transfer_reference) { %>
-                          <div class="product-title-sub">Ref: <%= t.transfer_reference %></div>
-                        <% } %>
+                        <%= t.amount ? 'IDR ' + Number(t.amount).toLocaleString('id-ID') : 'Awaiting verification' %>
                       </td>
                       <td>
                         <% if (t.proof_url) { %>
@@ -124,9 +145,14 @@
                           <% } %>
                         <% } else { %>
                           <div class="acct-action-group">
-                            <form method="POST" action="/accounting/topups/<%= t.id %>/approve">
-                              <button type="submit" class="btn-acct-approve">Approve</button>
-                            </form>
+                            <button
+                              type="button"
+                              class="btn-acct-approve open-approve-topup"
+                              data-id="<%= t.id %>"
+                              data-agent="<%= t.full_name %> (<%= t.company_name || t.email %>)"
+                            >
+                              Approve
+                            </button>
                             <button
                               type="button"
                               class="btn-acct-reject open-reject-topup"

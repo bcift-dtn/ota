@@ -264,7 +264,14 @@ const getTopupsDashboard = async (req, res) => {
 const approveTopup = async (req, res) => {
   try {
     const reviewerId = req.session?.user?.id;
-    const result = await agentModel.approveTopupRequest(req.params.id, reviewerId);
+    const rawAmount = String(req.body.amount || '').replace(/[^\d]/g, '');
+    const verifiedAmount = parseInt(rawAmount, 10);
+
+    if (!verifiedAmount || verifiedAmount <= 0) {
+      return res.redirect('/accounting/topups?error=Please+enter+a+valid+transfer+amount');
+    }
+
+    const result = await agentModel.approveTopupRequest(req.params.id, reviewerId, verifiedAmount);
     if (!result) {
       return res.redirect('/accounting/topups?error=Top-up+request+not+found+or+already+processed');
     }

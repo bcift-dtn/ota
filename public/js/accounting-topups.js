@@ -18,3 +18,29 @@ closeRejectBtn?.addEventListener('click', () => rejectModal.classList.add('hidde
 rejectModal?.addEventListener('click', (e) => {
   if (e.target === rejectModal) rejectModal.classList.add('hidden');
 });
+
+const approveModal = document.getElementById('approveTopupModal');
+const approveForm = document.getElementById('approveTopupForm');
+const approveAgent = document.getElementById('approveTopupAgent');
+const approveAmountInput = document.getElementById('approveTopupAmountInput');
+const closeApproveBtn = document.getElementById('closeApproveTopupModal');
+
+document.querySelectorAll('.open-approve-topup').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    approveForm.action = `/accounting/topups/${btn.dataset.id}/approve`;
+    approveAgent.textContent = btn.dataset.agent;
+    approveAmountInput.value = '';
+    approveModal.classList.remove('hidden');
+    approveAmountInput.focus();
+  });
+});
+
+approveAmountInput?.addEventListener('input', () => {
+  const digits = approveAmountInput.value.replace(/[^\d]/g, '');
+  approveAmountInput.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+});
+
+closeApproveBtn?.addEventListener('click', () => approveModal.classList.add('hidden'));
+approveModal?.addEventListener('click', (e) => {
+  if (e.target === approveModal) approveModal.classList.add('hidden');
+});

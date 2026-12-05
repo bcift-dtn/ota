@@ -37,17 +37,8 @@ const getWalletPage = async (req, res) => {
 const submitTopupRequest = async (req, res) => {
   try {
     const userId = req.session.user.id;
-    const { amount, bankName, accountHolder, transferReference } = req.body;
-    const numericAmount = Math.round(Number(amount));
-
-    if (!numericAmount || numericAmount < 10000) {
-      return res.redirect('/agent/wallet?error=Minimum+top-up+amount+is+IDR+10.000');
-    }
-    if (!bankName?.trim() || !accountHolder?.trim()) {
-      return res.redirect('/agent/wallet?error=Bank+name+and+account+holder+are+required');
-    }
     if (!req.file) {
-      return res.redirect('/agent/wallet?error=Please+upload+your+transfer+receipt+(JPG,+PNG,+WebP,+or+PDF)');
+      return res.redirect('/agent/wallet?error=Please+upload+your+transfer+receipt+(JPG,+PNG,+WebP,+or+PDF,+max+2MB)');
     }
 
     const proofUrl = await uploadFile(req.file, 'topup-proofs');
@@ -56,14 +47,14 @@ const submitTopupRequest = async (req, res) => {
     await agentModel.createTopupRequest({
       userId,
       walletId: wallet.id,
-      amount: numericAmount,
-      bankName: bankName.trim(),
-      accountHolder: accountHolder.trim(),
-      transferReference: transferReference?.trim() || null,
+      amount: null,
+      bankName: null,
+      accountHolder: null,
+      transferReference: null,
       proofUrl
     });
 
-    return res.redirect('/agent/wallet?tab=topups&success=Top-up+request+submitted+for+accounting+verification');
+    return res.redirect('/agent/wallet?tab=topups&success=Top-up+receipt+submitted+for+accounting+verification');
   } catch (err) {
     console.error('[AGENT] Submit top-up error:', err.message);
     return res.redirect(`/agent/wallet?error=${encodeURIComponent(err.message || 'Failed to submit top-up request')}`);

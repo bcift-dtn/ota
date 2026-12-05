@@ -22,50 +22,7 @@
         </p>
         <form method="POST" action="/agent/wallet/topup" enctype="multipart/form-data">
           <div class="dashboard-form-group">
-            <label for="topupAmount">Top-Up Amount (IDR)</label>
-            <input
-              type="number"
-              id="topupAmount"
-              name="amount"
-              min="10000"
-              step="1000"
-              placeholder="e.g. 5000000"
-              required
-            />
-          </div>
-          <div class="form-row">
-            <div class="dashboard-form-group">
-              <label for="topupBank">Your Bank Name</label>
-              <input
-                type="text"
-                id="topupBank"
-                name="bankName"
-                placeholder="e.g. BCA / Mandiri"
-                required
-              />
-            </div>
-            <div class="dashboard-form-group">
-              <label for="topupHolder">Sender Account Name</label>
-              <input
-                type="text"
-                id="topupHolder"
-                name="accountHolder"
-                placeholder="Name on transfer"
-                required
-              />
-            </div>
-          </div>
-          <div class="dashboard-form-group">
-            <label for="topupRef">Transfer Reference (Optional)</label>
-            <input
-              type="text"
-              id="topupRef"
-              name="transferReference"
-              placeholder="e.g. TRF-8821"
-            />
-          </div>
-          <div class="dashboard-form-group">
-            <label for="topupProof">Transfer Receipt (JPG, PNG, WebP, or PDF — Max 5MB)</label>
+            <label for="topupProof">Transfer Receipt (JPG, PNG, WebP, or PDF — Max 2MB)</label>
             <input
               type="file"
               id="topupProof"
@@ -116,10 +73,8 @@
             </div>
             <div class="wallet-kpi-card kpi-pending">
               <span class="wallet-kpi-label">PENDING TOP-UP</span>
-              <p class="wallet-kpi-value">IDR <%= Number(pendingTotal || 0).toLocaleString('id-ID') %></p>
-              <span class="wallet-kpi-sub">
-                <%= pendingCount %> <%= pendingCount === 1 ? 'request' : 'requests' %> awaiting verification
-              </span>
+              <p class="wallet-kpi-value"><%= pendingCount %> <%= pendingCount === 1 ? 'Request' : 'Requests' %></p>
+              <span class="wallet-kpi-sub">Awaiting accounting verification</span>
             </div>
           </div>
 
@@ -204,7 +159,6 @@
                   <thead>
                     <tr>
                       <th>Submitted</th>
-                      <th>Sender Bank</th>
                       <th>Proof</th>
                       <th>Status</th>
                       <th class="wallet-col-right">Amount</th>
@@ -217,15 +171,6 @@
                           <%= new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) %>
                         </td>
                         <td>
-                          <div><strong><%= t.bank_name %></strong> — <%= t.account_holder %></div>
-                          <% if (t.transfer_reference) { %>
-                            <div class="wallet-subtext">Ref: <%= t.transfer_reference %></div>
-                          <% } %>
-                          <% if (t.status === 'rejected' && t.notes) { %>
-                            <div class="wallet-reject-note">Note: <%= t.notes %></div>
-                          <% } %>
-                        </td>
-                        <td>
                           <% if (t.proof_url) { %>
                             <a href="<%= t.proof_url %>" target="_blank" rel="noopener" class="wallet-proof-link">View Receipt</a>
                           <% } else { %>
@@ -234,9 +179,12 @@
                         </td>
                         <td>
                           <span class="wallet-pill pill-<%= t.status %>"><%= t.status %></span>
+                          <% if (t.status === 'rejected' && t.notes) { %>
+                            <div class="wallet-reject-note">Note: <%= t.notes %></div>
+                          <% } %>
                         </td>
                         <td class="wallet-col-right wallet-amt-neutral">
-                          IDR <%= Number(t.amount).toLocaleString('id-ID') %>
+                          <%= t.amount ? 'IDR ' + Number(t.amount).toLocaleString('id-ID') : 'Pending verification' %>
                         </td>
                       </tr>
                     <% }) %>

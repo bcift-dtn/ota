@@ -195,7 +195,7 @@ const getTopupRequestsForAccounting = async (tab = 'pending') => {
   return rows;
 };
 
-const approveTopupRequest = async (topupId, reviewerId) => {
+const approveTopupRequest = async (topupId, reviewerId, verifiedAmount) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -203,10 +203,10 @@ const approveTopupRequest = async (topupId, reviewerId) => {
     // Idempotency guard: only approve if still pending
     const { rows } = await client.query(
       `UPDATE ota.agent_wallet_topups
-       SET status = 'approved', reviewed_by = $2, reviewed_at = NOW()
+       SET status = 'approved', amount = $3, reviewed_by = $2, reviewed_at = NOW()
        WHERE id = $1 AND status = 'pending'
        RETURNING *`,
-      [topupId, reviewerId]
+      [topupId, reviewerId, verifiedAmount]
     );
 
     if (rows.length === 0) {
@@ -220,14 +220,14 @@ const approveTopupRequest = async (topupId, reviewerId) => {
       `UPDATE ota.agent_wallets
        SET balance = balance + $1, updated_at = NOW()
        WHERE id = $2`,
-      [topup.amount, topup.wallet_id]
+      [verifiedAmount, topup.wallet_id]
     );
 
-    const desc = `Bank Transfer Top-Up (${topup.bank_name} - ${topup.account_holder}${topup.transfer_reference ? ' #' + topup.transfer_reference : ''})`;
+    const desc = `Bank Transfer Top-Up #${topup.id}`;
     await client.query(
       `INSERT INTO ota.agent_wallet_transactions (wallet_id, type, amount, description)
        VALUES ($1, 'topup', $2, $3)`,
-      [topup.wallet_id, topup.amount, desc]
+      [topup.wallet_id, verifiedAmount, desc]
     );
 
     await client.query('COMMIT');
