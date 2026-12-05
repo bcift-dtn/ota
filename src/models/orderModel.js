@@ -268,7 +268,7 @@ const getOrderWithItemById = async (orderId, userId) => {
     const res = await db.query(
         `
             SELECT
-                o.id, o.user_id, o.total_amount, o.status, o.payment_status,
+                o.id, o.user_id, o.total_amount, o.payment_method, o.status, o.payment_status,
                 o.transaction_id, o.inquiry_id, o.masked_card,
                 oi.id AS order_item_id, oi.start_date, oi.notes AS product_type,
                 oi.vendor_booking_code, oi.passengers,

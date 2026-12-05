@@ -1578,3 +1578,13 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+.wallet-refund-notice {
+  padding: 1rem 1.25rem;
+  border-radius: 10px;
+  background-color: #F0FDFA;
+  border: 1px solid #CCFBF1;
+  color: #115E59;
+  font-size: var(--fs-2);
+  margin-bottom: 1.25rem;
+}

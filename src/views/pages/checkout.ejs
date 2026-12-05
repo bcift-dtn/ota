@@ -284,6 +284,54 @@
                   </p>
                 </div>
               <% } %>
+
+                            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="checkout-error-banner"><%= error %></p>
+              <% } %>
+
+              <% if (user?.isAgent && typeof agentWalletBalance !== 'undefined' && agentWalletBalance !== null) { %>
+                <% const canAffordWallet = Number(agentWalletBalance) >= Number(displayGrandTotal); %>
+                <div class="checkout-payment-method">
+                  <p class="payment-method-heading">Payment Method</p>
+
+                  <label class="payment-option <%= !canAffordWallet ? 'payment-option-disabled' : '' %>">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="agent_wallet"
+                      <%= canAffordWallet ? 'checked' : 'disabled' %>
+                    />
+                    <div class="payment-option-body">
+                      <div class="payment-option-top">
+                        <span class="payment-option-title">Wallet</span>
+                        <span class="payment-option-balance">
+                          IDR <%= Number(agentWalletBalance).toLocaleString('id-ID') %>
+                        </span>
+                      </div>
+                      <% if (canAffordWallet) { %>
+                        <span class="payment-option-sub">Pay with your virtual wallet</span>
+                      <% } else { %>
+                        <span class="payment-option-insufficient">
+                          Insufficient balance &mdash; <a href="/agent/wallet" class="payment-topup-link">Top Up Wallet</a>
+                        </span>
+                      <% } %>
+                    </div>
+                  </label>
+
+                  <label class="payment-option">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="yokke"
+                      <%= !canAffordWallet ? 'checked' : '' %>
+                    />
+                    <div class="payment-option-body">
+                      <span class="payment-option-title">Credit / Debit Card</span>
+                      <span class="payment-option-sub">Visa, Mastercard, JCB</span>
+                    </div>
+                  </label>
+                </div>
+              <% } %>
               <button type="submit" class="submit-payment-btn">Continue to Payment</button>
             </div>
           </section>

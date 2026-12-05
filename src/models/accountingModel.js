@@ -217,6 +217,7 @@ const getRefundRequests = async (status = 'pending') => {
             oc.reviewed_at AS approved_at,
             oc.refunded_at,
             oc.refund_reference,
+            o.payment_method,
             o.total_amount,
             o.payment_status,
             o.transaction_id,
@@ -243,22 +244,54 @@ const completeManualRefund = async ({ cancelId, orderId, accountingId, refundRef
     try {
         await client.query('BEGIN');
 
-        await client.query(
-            `UPDATE ota.orders 
-             SET payment_status = 'refunded', updated_at = NOW() 
-             WHERE id = $1`,
+        // 1. Idempotency guard: only complete if still 'approved'
+        const cancelRes = await client.query(
+            `UPDATE ota.order_cancellations
+             SET status = 'completed',
+                 refunded_at = NOW(),
+                 refunded_by = $2,
+                 refund_reference = $3
+             WHERE id = $1 AND status = 'approved'
+             RETURNING refund_amount`,
+            [cancelId, accountingId, refundReference || null]
+        );
+
+        if (cancelRes.rows.length === 0) {
+            await client.query('ROLLBACK');
+            return false;
+        }
+
+        const refundAmount = Number(cancelRes.rows[0].refund_amount || 0);
+
+        // 2. Mark order as refunded and check payment_method
+        const orderRes = await client.query(
+            `UPDATE ota.orders
+             SET payment_status = 'refunded', updated_at = NOW()
+             WHERE id = $1
+             RETURNING user_id, payment_method`,
             [orderId]
         );
 
-        await client.query(
-            `UPDATE ota.order_cancellations 
-             SET status = 'completed', 
-                 refunded_at = NOW(), 
-                 refunded_by = $2, 
-                 refund_reference = $3 
-             WHERE id = $1`,
-            [cancelId, accountingId, refundReference || null]
-        );
+        const order = orderRes.rows[0];
+
+        // 3. If paid via Agent Wallet, credit refund back to agent_wallets + log ledger
+        if (order && order.payment_method === 'agent_wallet' && refundAmount > 0) {
+            const walletRes = await client.query(
+                `UPDATE ota.agent_wallets
+                 SET balance = balance + $1, updated_at = NOW()
+                 WHERE user_id = $2
+                 RETURNING id`,
+                [refundAmount, order.user_id]
+            );
+
+            if (walletRes.rows.length > 0) {
+                await client.query(
+                    `INSERT INTO ota.agent_wallet_transactions (wallet_id, type, amount, description, order_id)
+                     VALUES ($1, 'refund', $2, $3, $4)`,
+                    [walletRes.rows[0].id, refundAmount, `Refund for Order #${orderId}`, orderId]
+                );
+            }
+        }
 
         await client.query('COMMIT');
         return true;

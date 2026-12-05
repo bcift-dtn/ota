@@ -157,7 +157,8 @@ const submitCancelRequest = async (req, res) => {
         }
 
         const isPaid = order.payment_status === 'paid';
-        if (isPaid && (!bank_name?.trim() || !bank_account_no?.trim() || !bank_account_holder?.trim())) {
+        const needsBankDetails = isPaid && order.payment_method !== 'agent_wallet';
+        if (needsBankDetails && (!bank_name?.trim() || !bank_account_no?.trim() || !bank_account_holder?.trim())) {
             return res.redirect(`/dashboard/orders/${orderId}/cancel?error=missing_bank_details`);
         }
         

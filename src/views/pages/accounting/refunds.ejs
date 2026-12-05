@@ -77,11 +77,15 @@
                         IDR <%= Number(r.refund_amount).toLocaleString('id-ID') %>
                       </td>
                       <td>
-                        <div class="bank-card">
-                          <span class="bank-pill"><%= r.bank_name || 'BANK' %></span>
-                          <span class="bank-acc"><%= r.bank_account_no || '—' %></span>
-                          <span class="bank-holder">a.n. <%= r.bank_account_holder || '—' %></span>
-                        </div>
+                        <% if (r.payment_method === 'agent_wallet') { %>
+                          <span class="acct-status-pill status-approved">Agent Wallet (Auto-Credit)</span>
+                        <% } else { %>
+                          <div class="bank-card">
+                            <span class="bank-pill"><%= r.bank_name || 'BANK' %></span>
+                            <span class="bank-acc"><%= r.bank_account_no || '—' %></span>
+                            <span class="bank-holder">a.n. <%= r.bank_account_holder || '—' %></span>
+                          </div>
+                        <% } %>
                       </td>
                       <td>
                         <%= new Date(tab === 'history' && r.refunded_at ? r.refunded_at : r.approved_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) %>

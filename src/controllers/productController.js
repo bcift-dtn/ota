@@ -12,6 +12,9 @@ const getEffectivePrice = (normalPrice, agentPrice, isAgent) => {
   return (isAgent && agent > 0) ? agent : normal;
 };
 
+const agentModel = require('../models/agentModel');
+const { fulfillPaidOrder } = require('../services/orderFulfillmentService');
+
 const getCarRentals = async (req, res) => {
   const {
     'driver-needs': driverNeeds,
@@ -422,6 +425,12 @@ const getCheckoutPage = async (req, res) => {
       grandTotal: filteredGrandTotal
     }
 
+    let agentWalletBalance = null;
+    if (req.session?.user?.isAgent) {
+      const wallet = await agentModel.getOrCreateAgentWallet(req.session.user.id);
+      agentWalletBalance = Number(wallet.balance || 0);
+    }
+
     return res.render('pages/checkout', {
       draftOrder: req.session.draftOrder,
       formattedVisitDate,
@@ -431,7 +440,9 @@ const getCheckoutPage = async (req, res) => {
       taxRate,
       taxAmount,
       filteredBasePrice,
-      filteredGrandTotal
+      filteredGrandTotal,
+      agentWalletBalance,
+      error: req.query.error || null
     })
   } catch (err) {
     console.error('Checkout Error:', err);
@@ -585,6 +596,36 @@ const confirmCheckout = async (req, res) => {
       : draftOrder.productType === 'activities' 
       ? `Activities Booking #${orderId}`
       : `Car Rental booking #${orderId}`;
+
+    const paymentMethod = req.body.paymentMethod || 'yokke';
+
+    if (paymentMethod === 'agent_wallet') {
+      if (!user.isAgent) {
+        return res.redirect('/products/checkout?error=unauthorized_payment_method');
+      }
+
+      const walletPayRes = await agentModel.payOrderWithAgentWallet({
+        userId: user.id,
+        orderId,
+        amount: finalTotal,
+        description: `Order #${yokkeOrderId} (${itemName})`
+      });
+
+      if (walletPayRes.error) {
+        return res.redirect(`/products/checkout?error=${encodeURIComponent(walletPayRes.error)}`);
+      }
+
+      await fulfillPaidOrder(orderId);
+
+      req.session.pendingPayment = {
+        orderId,
+        yokkeOrderId,
+        paymentMethod: 'agent_wallet'
+      };
+      delete req.session.draftOrder;
+
+      return res.redirect(`/products/checkout/result?orderId=${yokkeOrderId}`);
+    }
 
     const inquiry = await createInquiry({
       orderId: yokkeOrderId,

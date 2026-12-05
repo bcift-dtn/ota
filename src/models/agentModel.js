@@ -251,6 +251,61 @@ const rejectTopupRequest = async (topupId, reviewerId, notes) => {
   return rows[0] || null;
 };
 
+const payOrderWithAgentWallet = async ({ userId, orderId, amount, description }) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const walletRes = await client.query(
+      `SELECT id, balance FROM ota.agent_wallets WHERE user_id = $1 FOR UPDATE`,
+      [userId]
+    );
+
+    if (walletRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return { error: 'Agent wallet not found.' };
+    }
+
+    const wallet = walletRes.rows[0];
+    if (Number(wallet.balance) < Number(amount)) {
+      await client.query('ROLLBACK');
+      return { error: 'Insufficient wallet balance.' };
+    }
+
+    await client.query(
+      `UPDATE ota.agent_wallets
+       SET balance = balance - $1, updated_at = NOW()
+       WHERE id = $2`,
+      [amount, wallet.id]
+    );
+
+    await client.query(
+      `INSERT INTO ota.agent_wallet_transactions (wallet_id, type, amount, description, order_id)
+       VALUES ($1, 'payment', $2, $3, $4)`,
+      [wallet.id, amount, description, orderId]
+    );
+
+    await client.query(
+      `UPDATE ota.orders
+       SET status = 'paid',
+           payment_method = 'agent_wallet',
+           payment_status = 'paid',
+           paid_at = NOW(),
+           updated_at = NOW()
+       WHERE id = $1`,
+      [orderId]
+    );
+
+    await client.query('COMMIT');
+    return { success: true };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+};
+
 module.exports = {
   getAgentProfileByUserId,
   getActiveAgents,
@@ -263,5 +318,6 @@ module.exports = {
   createTopupRequest,
   getTopupRequestsForAccounting,
   approveTopupRequest,
-  rejectTopupRequest
+  rejectTopupRequest,
+  payOrderWithAgentWallet 
 };
