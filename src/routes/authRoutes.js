@@ -75,4 +75,21 @@ router.get('/google/callback',
   }
 )
 
+router.get('/me', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+
+  if (!req.session?.user) {
+    return res.json({ authenticated: false });
+  }
+
+  const { fullName, isAdmin, isAccounting, isAgent } = req.session.user;
+  return res.json({
+    authenticated: true,
+    fullName,
+    isAdmin: Boolean(isAdmin),
+    isAccounting: Boolean(isAccounting || isAdmin),
+    isAgent: Boolean(isAgent),
+  });
+});
+
 module.exports = router;
