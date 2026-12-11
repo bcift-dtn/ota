@@ -30,13 +30,13 @@
   font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 109, 119, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .support-launcher-pill:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(0, 109, 119, 0.42);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
 }
 
 .support-launcher-pill svg {
@@ -68,6 +68,21 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+.support-chatbox.closing {
+  animation: supportPopOut 0.18s ease-in forwards;
+}
+
+@keyframes supportPopOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
   }
 }
 
@@ -194,6 +209,12 @@
   background-color: #F0FDFA;
 }
 
+.support-faq-btn.support-faq-more {
+  border-style: dashed;
+  color: #4B5563;
+  border-color: #9CA3AF;
+}
+
 /* Guest Form */
 .support-guest-form {
   padding: 0.85rem 1rem;
@@ -202,6 +223,25 @@
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+}
+
+.support-ask-again-btn {
+  align-self: flex-start;
+  margin-top: 0.15rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: 1.5px solid #D1D5DB;
+  background-color: #FFFFFF;
+  color: var(--clr-primary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.support-ask-again-btn:hover {
+  border-color: var(--clr-primary);
+  background-color: #F0FDFA;
 }
 
 .support-guest-title {

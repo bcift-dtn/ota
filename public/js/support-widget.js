@@ -81,27 +81,54 @@
     scrollToBottom();
   };
 
-  const renderFaqButtons = () => {
+  const renderFaqButtons = (showAll = false) => {
+    // Remove any older FAQ menu so the chat stays tidy
+    messagesEl.querySelectorAll('.support-faq-list, .support-ask-again-btn').forEach((el) => el.remove());
+
     const wrap = document.createElement('div');
     wrap.className = 'support-faq-list';
 
-    FAQS.forEach((item) => {
+    const itemsToShow = showAll ? FAQS : FAQS.slice(0, 2);
+
+    itemsToShow.forEach((item) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'support-faq-btn';
       btn.textContent = item.q;
       btn.addEventListener('click', () => {
         if (mode !== 'bot') return;
+        wrap.remove(); // hide old menu once clicked
         appendBubble('customer', item.q);
         botHistory.push({ senderType: 'customer', message: item.q });
 
         setTimeout(() => {
           appendBubble('bot', item.a);
           botHistory.push({ senderType: 'bot', message: item.a });
+
+          // Compact button right below the answer so user never has to scroll up
+          const againBtn = document.createElement('button');
+          againBtn.type = 'button';
+          againBtn.className = 'support-ask-again-btn';
+          againBtn.textContent = '+ Ask another question';
+          againBtn.addEventListener('click', () => {
+            againBtn.remove();
+            renderFaqButtons(false);
+          });
+          messagesEl.appendChild(againBtn);
+          scrollToBottom();
         }, 180);
       });
       wrap.appendChild(btn);
     });
+
+    if (!showAll && FAQS.length > 2) {
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'support-faq-btn support-faq-more';
+      moreBtn.textContent = `Show more topics (${FAQS.length - 2})`;
+      moreBtn.addEventListener('click', () => renderFaqButtons(true));
+      wrap.appendChild(moreBtn);
+    }
 
     messagesEl.appendChild(wrap);
     scrollToBottom();
@@ -222,8 +249,12 @@
 
   // Close chatbox (transition back to pill)
   closeBtn?.addEventListener('click', () => {
-    chatBox.classList.add('hidden');
-    launcherBtn.classList.remove('hidden');
+    chatBox.classList.add('closing');
+    setTimeout(() => {
+      chatBox.classList.add('hidden');
+      chatBox.classList.remove('closing');
+      launcherBtn.classList.remove('hidden');
+    }, 180);
   });
 
   startLiveBtn?.addEventListener('click', () => {
