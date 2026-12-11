@@ -60,7 +60,7 @@ const initSupportSocket = (io, sessionMiddleware) => {
     });
 
     // Customer clicks "Chat with Support"
-    socket.on('customer:start_support', async ({ guestName, guestEmail, guestToken, botHistory } = {}, cb) => {
+    socket.on('customer:start_support', async ({ guestToken, botHistory } = {}, cb) => {
       try {
         let conv = await supportModel.getActiveConversationForCustomer({
           userId: sessionUser?.id || null,
@@ -70,16 +70,13 @@ const initSupportSocket = (io, sessionMiddleware) => {
         let token = guestToken || null;
         if (!conv) {
           if (!sessionUser) {
-            if (!guestName?.trim() || !guestEmail?.trim()) {
-              return cb?.({ error: 'Please enter your name and email to connect with Support.' });
-            }
             token = token || crypto.randomBytes(16).toString('hex');
           }
 
           conv = await supportModel.createConversation({
             userId: sessionUser?.id || null,
-            guestName: sessionUser ? null : guestName.trim(),
-            guestEmail: sessionUser ? null : guestEmail.trim(),
+            guestName: null,
+            guestEmail: null,
             guestToken: sessionUser ? null : token,
             botHistory: Array.isArray(botHistory) ? botHistory : [],
           });

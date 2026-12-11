@@ -61,8 +61,8 @@
       emptyState.classList.add('hidden');
       activeView.classList.remove('hidden');
 
-      customerNameEl.textContent = conv.user_name || conv.guest_name || 'Guest';
-      customerEmailEl.textContent = conv.user_email || conv.guest_email || '—';
+      customerNameEl.textContent = conv.user_name || conv.guest_name || `Guest #${conv.id}`;
+      customerEmailEl.textContent = conv.user_email || conv.guest_email || 'Guest Visitor';
       updateHeaderButtons(conv);
 
       messagesEl.innerHTML = '';

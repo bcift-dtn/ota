@@ -10,7 +10,6 @@
 .support-launcher-pill.hidden,
 .support-chatbox.hidden,
 .support-queue-banner.hidden,
-.support-guest-form.hidden,
 .support-footer-bot.hidden,
 .support-input-form.hidden {
   display: none;
@@ -215,16 +214,6 @@
   border-color: #9CA3AF;
 }
 
-/* Guest Form */
-.support-guest-form {
-  padding: 0.85rem 1rem;
-  background-color: #FFFFFF;
-  border-top: 1px solid #E5E7EB;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
 .support-ask-again-btn {
   align-self: flex-start;
   margin-top: 0.15rem;
@@ -242,42 +231,6 @@
 .support-ask-again-btn:hover {
   border-color: var(--clr-primary);
   background-color: #F0FDFA;
-}
-
-.support-guest-title {
-  margin: 0;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #374151;
-}
-
-.support-guest-form input {
-  padding: 0.55rem 0.75rem;
-  border: 1.5px solid #D1D5DB;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 0.85rem;
-  outline: none;
-}
-
-.support-guest-form input:focus {
-  border-color: var(--clr-primary);
-}
-
-.support-guest-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-.support-btn-primary,
-.support-btn-secondary {
-  padding: 0.5rem 0.9rem;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 .support-btn-primary {

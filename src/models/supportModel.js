@@ -113,8 +113,8 @@ const getTicketsForAdmin = async (filter = 'open') => {
 
   const { rows } = await pool.query(
     `SELECT sc.*,
-            COALESCE(u.full_name, sc.guest_name, 'Guest') AS customer_name,
-            COALESCE(u.email, sc.guest_email, '—') AS customer_email,
+            COALESCE(u.full_name, sc.guest_name, 'Guest #' || sc.id) AS customer_name,
+            COALESCE(u.email, sc.guest_email, 'Guest Visitor') AS customer_email,
             COALESCE(u.is_agent, false) AS is_agent,
             (SELECT message FROM ota.support_messages
              WHERE conversation_id = sc.id

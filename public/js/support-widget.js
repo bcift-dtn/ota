@@ -48,10 +48,6 @@
   const headerStatus = document.getElementById('supportHeaderStatus');
   const queueBanner = document.getElementById('supportQueueBanner');
   const messagesEl = document.getElementById('supportMessages');
-  const guestForm = document.getElementById('supportGuestForm');
-  const guestNameInput = document.getElementById('supportGuestName');
-  const guestEmailInput = document.getElementById('supportGuestEmail');
-  const guestCancelBtn = document.getElementById('supportGuestCancel');
   const botFooter = document.getElementById('supportBotFooter');
   const startLiveBtn = document.getElementById('supportStartLiveBtn');
   const inputForm = document.getElementById('supportInputForm');
@@ -140,7 +136,6 @@
     headerTitle.textContent = 'Megaterra Bot Chat';
     headerStatus.textContent = 'Online';
     queueBanner.classList.add('hidden');
-    guestForm.classList.add('hidden');
     inputForm.classList.add('hidden');
     resolvedFooter.classList.add('hidden');
     botFooter.classList.remove('hidden');
@@ -155,7 +150,6 @@
     mode = conv.status === 'resolved' ? 'resolved' : 'live';
     headerTitle.textContent = 'Live Support';
     headerStatus.textContent = conv.status === 'active' ? 'Connected' : conv.status === 'queued' ? 'In Queue' : 'Resolved';
-    guestForm.classList.add('hidden');
     botFooter.classList.add('hidden');
 
     if (conv.status === 'queued') {
@@ -201,11 +195,11 @@
     return socket;
   };
 
-  const connectToLiveSupport = (guestName, guestEmail) => {
+  const connectToLiveSupport = () => {
     const s = ensureSocket();
     const guestToken = localStorage.getItem('mt_support_guest_token') || null;
 
-    s.emit('customer:start_support', { guestName, guestEmail, guestToken, botHistory }, (res) => {
+    s.emit('customer:start_support', { guestToken, botHistory }, (res) => {
       if (res?.error) {
         appendBubble('system', res.error);
         return;
@@ -258,23 +252,7 @@
   });
 
   startLiveBtn?.addEventListener('click', () => {
-    if (isLoggedIn || localStorage.getItem('mt_support_guest_token')) {
-      connectToLiveSupport(null, null);
-    } else {
-      botFooter.classList.add('hidden');
-      guestForm.classList.remove('hidden');
-      guestNameInput?.focus();
-    }
-  });
-
-  guestCancelBtn?.addEventListener('click', () => {
-    guestForm.classList.add('hidden');
-    botFooter.classList.remove('hidden');
-  });
-
-  guestForm?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    connectToLiveSupport(guestNameInput.value.trim(), guestEmailInput.value.trim());
+    connectToLiveSupport();
   });
 
   inputForm?.addEventListener('submit', (e) => {
