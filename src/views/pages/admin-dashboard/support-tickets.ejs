@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Support Ticket - Admin - MEGATERRA</title>
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/pages/admin-dashboard.css" />
+  </head>
+
+  <body>
+    <%- include('../../partials/navbar') %>
+
+    <main class="admin-main">
+      <%- include('../../partials/adminSidebar', { activeMenu }) %>
+
+      <section class="admin-content">
+        <div class="admin-page-header">
+          <h1 class="admin-page-title">Support Ticket</h1>
+          <span id="openTicketsBadge" class="admin-badge-count admin-badge-active">
+            <%= tickets.length %> <%= filter === 'resolved' ? 'Resolved' : 'Open' %>
+          </span>
+        </div>
+
+        <div class="support-inbox-container" data-filter="<%= filter %>">
+          <!-- Left Pane: Ticket List -->
+          <div class="support-inbox-list-pane">
+            <div class="support-inbox-tabs">
+              <a
+                href="/admin/support?filter=open"
+                class="support-inbox-tab <%= filter !== 'resolved' ? 'active' : '' %>"
+              >
+                Open
+              </a>
+              <a
+                href="/admin/support?filter=resolved"
+                class="support-inbox-tab <%= filter === 'resolved' ? 'active' : '' %>"
+              >
+                Resolved
+              </a>
+            </div>
+
+            <div id="ticketListEl" class="support-ticket-list">
+              <% if (tickets.length === 0) { %>
+                <p class="support-list-empty">No <%= filter %> tickets.</p>
+              <% } else { %>
+                <% tickets.forEach(t => { %>
+                  <button
+                    type="button"
+                    class="support-ticket-item"
+                    data-id="<%= t.id %>"
+                  >
+                    <div class="support-ticket-top">
+                      <span class="support-ticket-name">
+                        <%= t.customer_name %>
+                        <% if (t.is_agent) { %>
+                          <span class="support-role-tag">Agent</span>
+                        <% } %>
+                      </span>
+                      <span class="support-status-tag tag-<%= t.status %>"><%= t.status %></span>
+                    </div>
+                    <div class="support-ticket-preview">
+                      <span><%= t.last_message || 'Started support chat' %></span>
+                      <% if (t.unread_count > 0) { %>
+                        <span class="support-unread-badge"><%= t.unread_count %></span>
+                      <% } %>
+                    </div>
+                  </button>
+                <% }) %>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- Right Pane: Active Conversation -->
+          <div class="support-inbox-chat-pane">
+            <div id="ticketEmptyState" class="support-chat-placeholder">
+              <i data-lucide="message-square"></i>
+              <p>Select a support ticket on the left to view conversation &amp; reply.</p>
+            </div>
+
+            <div id="ticketActiveView" class="support-chat-active hidden">
+              <div class="support-chat-topbar">
+                <div>
+                  <h2 id="activeCustomerName" class="support-chat-customer"></h2>
+                  <p id="activeCustomerEmail" class="support-chat-email"></p>
+                </div>
+                <div class="support-chat-actions">
+                  <button type="button" id="acceptTicketBtn" class="btn-admin-approve hidden">
+                    Accept Ticket
+                  </button>
+                  <button type="button" id="resolveTicketBtn" class="btn-admin-cancel hidden">
+                    Mark Resolved
+                  </button>
+                </div>
+              </div>
+
+              <div id="adminChatMessages" class="support-admin-messages"></div>
+
+              <form id="adminReplyForm" class="support-admin-reply-form hidden">
+                <input
+                  type="text"
+                  id="adminReplyInput"
+                  placeholder="Type a reply..."
+                  maxlength="1000"
+                  autocomplete="off"
+                  required
+                />
+                <button type="submit" class="btn-admin-primary">Send</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <%- include('../../partials/footer') %>
+    <%- include('../../partials/loginModal') %>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/admin-support.js"></script>
+  </body>
+</html>

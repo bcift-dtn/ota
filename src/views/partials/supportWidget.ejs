@@ -1,0 +1,111 @@
+<link rel="stylesheet" href="/css/components/support-widget.css" />
+
+<div
+  id="supportWidgetRoot"
+  class="support-widget-root"
+  data-logged-in="<%= user ? 'true' : 'false' %>"
+>
+  <!-- Floating Launcher Pill -->
+  <button
+    type="button"
+    id="supportLauncherBtn"
+    class="support-launcher-pill"
+    aria-label="Open support chat"
+  >
+    <i data-lucide="message-circle"></i>
+    <span>Ask us anything!</span>
+  </button>
+
+  <!-- Expandable Single Chat Window -->
+  <div id="supportChatBox" class="support-chatbox hidden">
+    <div class="support-header">
+      <div class="support-header-info">
+        <h3 id="supportHeaderTitle" class="support-header-title">
+          Megaterra Bot Chat
+        </h3>
+        <div class="support-header-status">
+          <span class="support-status-dot"></span>
+          <span id="supportHeaderStatus">Online</span>
+        </div>
+      </div>
+      <button
+        type="button"
+        id="supportCloseBtn"
+        class="support-close-btn"
+        aria-label="Close chat"
+      >
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <!-- Queue Status Banner (hidden until queued) -->
+    <div id="supportQueueBanner" class="support-queue-banner hidden"></div>
+
+    <!-- Scrollable Chat Feed -->
+    <div id="supportMessages" class="support-messages"></div>
+
+    <!-- Guest Info Prompt (shown only if guest clicks "Chat with Support") -->
+    <form id="supportGuestForm" class="support-guest-form hidden">
+      <p class="support-guest-title">
+        Enter your details to connect with Live Support:
+      </p>
+      <input
+        type="text"
+        id="supportGuestName"
+        placeholder="Your Name"
+        required
+      />
+      <input
+        type="email"
+        id="supportGuestEmail"
+        placeholder="Your Email"
+        required
+      />
+      <div class="support-guest-actions">
+        <button
+          type="button"
+          id="supportGuestCancel"
+          class="support-btn-secondary"
+        >
+          Back
+        </button>
+        <button type="submit" class="support-btn-primary">
+          Start Live Chat
+        </button>
+      </div>
+    </form>
+
+    <!-- Footer Area: Bot Mode CTA -->
+    <div id="supportBotFooter" class="support-footer-bot">
+      <button type="button" id="supportStartLiveBtn" class="support-live-cta">
+        <i data-lucide="headphones"></i>
+        <span>Chat with Support</span>
+      </button>
+    </div>
+
+    <!-- Footer Area: Live Chat Input -->
+    <form id="supportInputForm" class="support-input-form hidden">
+      <input
+        type="text"
+        id="supportMessageInput"
+        placeholder="Type your message..."
+        maxlength="1000"
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="support-send-btn" aria-label="Send message">
+        <i data-lucide="send"></i>
+      </button>
+    </form>
+
+    <!-- Footer Area: Resolved State -->
+    <div id="supportResolvedFooter" class="support-footer-bot hidden">
+      <button type="button" id="supportRestartBtn" class="support-live-cta">
+        Start New Chat
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/support-widget.js"></script>

@@ -27,4 +27,8 @@ router.post('/agents/:userId/revoke', adminController.revokeAgent);
 
 router.get('/agents/search-users', adminController.searchUsersForAgent);
 
+// Support Tickets
+router.get('/support', adminController.getSupportTicketsPage);
+router.get('/support/tickets', adminController.getSupportTicketsJson);
+
 module.exports = router;

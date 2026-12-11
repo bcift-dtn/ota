@@ -6,6 +6,9 @@ const express = require('express');
 const path = require('path');
 const exSession = require('express-session');
 const helmet = require("helmet")
+const http = require('http');
+const { Server } = require('socket.io');
+const { initSupportSocket } = require('./src/services/supportSocket');
 
 // Routes
 const authRoutes = require('./src/routes/authRoutes');
@@ -59,7 +62,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-app.use(exSession({
+const sessionMiddleware = exSession({
   store: new pgSession({
     pool,
     schemaName: 'ota',
@@ -74,7 +77,8 @@ app.use(exSession({
     httpOnly: true,
     sameSite: 'lax',
   }
-}));
+});
+app.use(sessionMiddleware);
 
 // Consistent Data + Live Role Sync
 const setLocals = require('./src/middlewares/setLocals');
@@ -110,6 +114,10 @@ app.use((req, res) => {
 });
 
 // Listen to PORT
-app.listen(PORT, () => {
+const server = http.createServer(app);
+const io = new Server(server);
+initSupportSocket(io, sessionMiddleware);
+
+server.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });

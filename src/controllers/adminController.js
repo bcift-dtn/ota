@@ -2,6 +2,7 @@ const yokkeService = require('../services/yokkeService');
 const orderModel = require('../models/orderModel');
 const { cancelBooking } = require('../services/majesticService');
 const agentModel = require('../models/agentModel');
+const supportModel = require('../models/supportModel');
 
 const getCancelRequests = async (req, res) => {
     try {
@@ -258,6 +259,32 @@ const searchUsersForAgent = async (req, res) => {
   }
 };
 
+const getSupportTicketsPage = async (req, res) => {
+  try {
+    const filter = req.query.filter === 'resolved' ? 'resolved' : 'open';
+    const tickets = await supportModel.getTicketsForAdmin(filter);
+    return res.render('pages/admin-dashboard/support-tickets', {
+      activeMenu: 'support',
+      filter,
+      tickets
+    });
+  } catch (err) {
+    console.error('[ADMIN] Get support tickets error:', err.message);
+    return res.status(500).render('pages/404', { message: 'Failed to load support tickets.' });
+  }
+};
+
+const getSupportTicketsJson = async (req, res) => {
+  try {
+    const filter = req.query.filter === 'resolved' ? 'resolved' : 'open';
+    const tickets = await supportModel.getTicketsForAdmin(filter);
+    return res.json(tickets);
+  } catch (err) {
+    console.error('[ADMIN] Get support tickets JSON error:', err.message);
+    return res.status(500).json({ error: 'Failed to load tickets' });
+  }
+};
+
 module.exports = {
     getCancelRequests,
     approveCancelRequest,
@@ -269,5 +296,8 @@ module.exports = {
     getAgentsPage,
     promoteAgent,
     revokeAgent,
-    searchUsersForAgent
+    searchUsersForAgent,
+    getSupportTicketsPage,
+    getSupportTicketsJson
+    
 };
